@@ -8,7 +8,10 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 USER root
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libatomic1 \
+ && apt-get install -y --no-install-recommends \
+      libatomic1 \
+      xvfb \
+      xauth \
  && rm -rf /var/lib/apt/lists/*
 #install requirements and python libs
 USER airflow
@@ -25,8 +28,9 @@ RUN JARS=$(python -c "import os, pyspark; print(os.path.join(os.path.dirname(pys
  && curl -fsSL -o "$JARS/iceberg-spark-runtime-4.0_2.13-${ICEBERG_VERSION}.jar" \
       "${MAVEN}/iceberg-spark-runtime-4.0_2.13/${ICEBERG_VERSION}/iceberg-spark-runtime-4.0_2.13-${ICEBERG_VERSION}.jar" \
  && curl -fsSL -o "$JARS/iceberg-aws-bundle-${ICEBERG_VERSION}.jar" \
-      "${MAVEN}/iceberg-aws-bundle/${ICEBERG_VERSION}/iceberg-aws-bundle-${ICEBERG_VERSION}.jar"
-
+      "${MAVEN}/iceberg-aws-bundle/${ICEBERG_VERSION}/iceberg-aws-bundle-${ICEBERG_VERSION}.jar" \
+ && curl -fsSL -o "$JARS/hadoop-aws-3.4.1.jar" "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.4.1/hadoop-aws-3.4.1.jar" \
+ && curl -fsSL -o "$JARS/bundle-2.24.6.jar" "https://repo1.maven.org/maven2/software/amazon/awssdk/bundle/2.24.6/bundle-2.24.6.jar"
 #switch to root to install chromium dependencies
 USER root
 RUN PYTHONPATH="$(cat /tmp/pw_site)" "$(cat /tmp/pw_python)" -m playwright install-deps chromium \

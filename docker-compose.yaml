@@ -31,6 +31,8 @@ x-airflow-common: &airflow-common #alias
     AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
     AWS_REGION: us-east-1
     TZ: UTC
+    S3_ENDPOINT: http://minio:9000
+
   volumes:
     - ./dags:/opt/airflow/dags
     - ./jobs:/opt/airflow/jobs
@@ -214,7 +216,8 @@ services:
     <<: *airflow-common
     container_name: airflow-scheduler
     hostname: airflow-scheduler     # executor call driver through this host name
-    command: scheduler
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["exec xvfb-run -a airflow scheduler"]
     mem_limit: 5100m                # 0,6 scheduler + 4×0,8 Chromium + 1×1,1 driver + 1×0,15 light task
     cpus: 5.6                       # 1 scheduler + 4×1 chromium + 0,5 driver + 0,1 light task
     healthcheck:
