@@ -9,8 +9,8 @@ def get_client():
     return boto3.client(
         "s3",
         endpoint_url=os.environ["S3_ENDPOINT"],
-        aws_access_key_id=os.environ["MINIO_ROOT_USER"],
-        aws_secret_access_key=os.environ["MINIO_ROOT_PASSWORD"],
+        aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+        aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
         region_name="us-east-1",
         config=Config(s3={"addressing_style": "path"})
     )
