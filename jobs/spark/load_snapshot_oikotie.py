@@ -18,6 +18,6 @@ def main(crawl_date: str):
     spark.stop()
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True) #when run, pass in: yyyy-mm-dd
+    ap.add_argument("--date", required=True) #when run, pass in: yyyy-mm-dd day need to load
     args = ap.parse_args()
     main(args.date)
