@@ -5,6 +5,7 @@ from datetime import date
 import argparse
 from playwright.sync_api import sync_playwright, Error
 from airflow.exceptions import AirflowFailException
+from common.put_json_landing import put_json
 
 WEB = "oikotie"
 BUCKET ="landing"
@@ -51,7 +52,7 @@ def fetch(page, url, maxretry =3):
                 time.sleep(wait)
                 continue
             return 
-        return RuntimeError(f"failed to fetch {url} after {maxretry} tr")
+        return RuntimeError(f"failed to fetch {url} after {maxretry} tries")
 def crawl():
     seen = {}
     n=1
@@ -84,8 +85,7 @@ def main(crawl_date: str):
     if coverage < MIN_COVERAGE:
         raise RuntimeError(f"covered {coverage} < min coverage: {MIN_COVERAGE}")
     key = f"{WEB}/list/crawl_date={crawl_date}/list.json"
-    s3 = boto3.client("s3")
-    s3.put_object(Bucket = BUCKET, Key=key,Body=json.dumps(list(seen.values()), ensure_ascii =False).encode("utf-8"))
+    put_json(BUCKET, key, list(seen.values()))
     print(f"write {len(seen)} listings to s3://{BUCKET}/{key}")
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 import json, re, math, time, random, os
 from datetime import date
-
+import argparse
 import requests
 from bs4 import BeautifulSoup
 from pyiceberg.catalog import load_catalog
+from common.put_json_landing import put_json
 
 YES = {"kyllä": True, "ei": False}
 CITIES = {"helsinki": "Helsinki", "espoo": "Espoo", "vantaa": "Vantaa"}
@@ -183,24 +184,31 @@ def parse(soup, url, listing_id):
         "housing_company":  get("Taloyhtiön nimi"),
     })
     return out
-
+s= requests.Session()
+class Blocked(Exception): pass
 def fetch(url, maxretry = 3):
     for i in range(maxretry):
         wait = 3 ** (i+1)
         try:
-            res = requests.Session().get(url, timeout = 30)
+            res = s.get(url, timeout = 30)
         except requests.RequestException as e:
             print(f"timeout or network connection problem: {e}, {i+1} tries")
             time.sleep(wait)
             continue
+        if res is None:
+            print(f"no response, try {i+1}")
+            time.sleep(wait)
+            continue
         if res.status_code in (403, 429):
-            return "blocked", res
+            raise Blocked(f"HTTP {res.status_code} at {url}")
         if res.status_code in (404,410):
             return "gone", res
         if res.status_code in (500, 502, 503, 504):
             print(f" server error, {i+1} tries, wait {wait} seconds before fetching again.")
             time.sleep(wait)
             continue
+        if res.status_code >= 400:
+            return "failed", res
         return "ok", res
     return "failed", None
 
@@ -209,45 +217,42 @@ def main(crawl_date: str):
     listings = load_changes.scan(row_filter=f"crawl_date = '{crawl_date}'",selected_fields=("listing_id", "url", "change_type")).to_arrow().to_pylist()
     full_field_listing = {}
     gone, failed, parse_error = [], [], []
-    try:
-        for item in listings:
-            status, res = fetch(item["url"])
-            if status == "blocked":
-                print("blocked, stopped.")
-                break
-            if status == "gone":
-                gone.append(item)
-                print(f"page of {item['id']} gone")
-                continue
-            if status == "failed":
-                failed.append(item)
-                print(f"fail to fetch {item['id']}")
-                continue
+    for item in listings:
+        status, res = fetch(item["url"])
+        if status == "gone":
+            gone.append(item)
+            print(f"page of {item['listing_id']} gone")
+            continue
+        if status == "failed":
+            failed.append(item)
+            print(f"fail to fetch {item['listing_id']}")
+            continue
 
-            soup = BeautifulSoup(res.text, "html.parser")
+        soup = BeautifulSoup(res.text, "html.parser")
 
-            # tin hết hạn: vẫn 200 nhưng có khối .listing-inactive, hoặc bị redirect sang trang khác
-            if soup.select_one(".listing-inactive") or item["id"] not in res.url:
-                gone.append(item)
-                print(f"{item['id']} expired")
-                continue
+        if soup.select_one(".listing-inactive") or item["listing_id"] not in res.url:
+            gone.append(item)
+            print(f"{item['listing_id']} expired")
+            continue
 
-            try:
-                full_field_listing[item["id"]] = parse(soup, item["url"])
-            except Exception as e:                          # trang lạ -> ghi lại, đi tiếp
-                parse_error.append(item) 
-                print(f"parse error {item['id']}: {e}")
-                continue
+        try:
+            full_field_listing[item["listing_id"]] = parse(soup, item["url"], item["listing_id"])
+        except Exception as e:                          # trang lạ -> ghi lại, đi tiếp
+            parse_error.append(item) 
+            print(f"parse error {item['listing_id']}: {e}")
+            continue
+        print(f"ok {item['listing_id']} ({len(full_field_listing)})")
+    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/details.json", list(full_field_listing.values()))
+    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/gone.json", gone)
+    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/failed.json", failed)
+    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/parse_error.json", parse_error)
+    print(f"ok={len(full_field_listing)} gone={len(gone)} failed={len(failed)}")
 
-            print(f"ok {item['id']} ({len(full_field_listing)})")
-    finally:                                                # dừng giữa chừng vẫn lưu phần đã lấy
-        with open("listing_details.json", "w", encoding="utf-8") as f:
-            json.dump(list(full_field_listing.values()), f, ensure_ascii=False, indent=2)
-        with open("gone.json", "w", encoding="utf-8") as f:
-            json.dump(gone, f, ensure_ascii=False, indent=2)
-        with open("failed.json", "w", encoding="utf-8") as f:
-            json.dump(failed, f, ensure_ascii=False, indent=2)
-        with open("parse_error.json", "w", encoding="utf-8") as f:
-            json.dump(parse_error, f, ensure_ascii=False, indent=2)
-        print(f"ok={len(full_field_listing)} gone={len(gone)} failed={len(failed)}")
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--date", required=True) # --date yyyy-mm-dd
+    main(p.parse_args().date)
+
+    
+ 
         
