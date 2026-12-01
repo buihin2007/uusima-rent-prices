@@ -1,10 +1,9 @@
 import json
+import boto3
 import time
 from datetime import date
 import argparse
-import random
 from playwright.sync_api import sync_playwright, Error
-from common.landing_helper import put_json
 from airflow.exceptions import AirflowFailException
 
 WEB = "oikotie"
@@ -73,11 +72,11 @@ def crawl():
                 print(f"done page {n}, {len(seen)} listings obtained")
                 total_on_web = (n-1)*24+len(cards)
                 n+=1
-                time.sleep(random.uniform(0.5,1))
+                
         finally:
             browser.close()
     return seen, total_on_web
-def run(crawl_date: str):
+def main(crawl_date: str):
     seen, total_on_web = crawl()
     if not seen:
         raise AirflowException("0 listings")
@@ -85,11 +84,12 @@ def run(crawl_date: str):
     if coverage < MIN_COVERAGE:
         raise RuntimeError(f"covered {coverage} < min coverage: {MIN_COVERAGE}")
     key = f"{WEB}/list/crawl_date={crawl_date}/list.json"
-    put_json(BUCKET, key, list(seen.values()))
+    s3 = boto3.client("s3")
+    s3.put_object(Bucket = BUCKET, Key=key,Body=json.dumps(list(seen.values()), ensure_ascii =False).encode("utf-8"))
     print(f"write {len(seen)} listings to s3://{BUCKET}/{key}")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=date.today().isoformat())
     args = ap.parse_args()
-    run(args.date)
+    main(args.date)

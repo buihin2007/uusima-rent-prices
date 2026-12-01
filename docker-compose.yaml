@@ -30,9 +30,13 @@ x-airflow-common: &airflow-common #alias
     AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
     AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
     AWS_REGION: us-east-1
+    AWS_ENDPOINT_URL_S3: http://minio:9000
     TZ: UTC
-    S3_ENDPOINT: http://minio:9000
-
+    PYICEBERG_CATALOG__LAKEHOUSE__URI: http://iceberg-rest:8181
+    PYICEBERG_CATALOG__LAKEHOUSE__S3__ENDPOINT: http://minio:9000
+    PYICEBERG_CATALOG__LAKEHOUSE__S3__ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+    PYICEBERG_CATALOG__LAKEHOUSE__S3__SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+    PYICEBERG_CATALOG__LAKEHOUSE__S3__REGION: us-east-1
   volumes:
     - ./dags:/opt/airflow/dags
     - ./jobs:/opt/airflow/jobs
@@ -216,8 +220,12 @@ services:
     <<: *airflow-common
     container_name: airflow-scheduler
     hostname: airflow-scheduler     # executor call driver through this host name
-    entrypoint: ["/bin/bash", "-c"]
-    command: ["exec xvfb-run -a airflow scheduler"]
+    command: >
+        bash -c "Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
+             exec airflow scheduler"
+    environment: 
+      <<: *airflow-env
+      DISPLAY: ":99"
     mem_limit: 5100m                # 0,6 scheduler + 4×0,8 Chromium + 1×1,1 driver + 1×0,15 light task
     cpus: 5.6                       # 1 scheduler + 4×1 chromium + 0,5 driver + 0,1 light task
     healthcheck:
@@ -248,7 +256,7 @@ services:
     container_name: airflow-triggerer
     hostname: airflow-triggerer
     command: triggerer
-    mem_limit: 200m
+    mem_limit: 250m
     cpus: 0.25
     depends_on:
       airflow-init:
