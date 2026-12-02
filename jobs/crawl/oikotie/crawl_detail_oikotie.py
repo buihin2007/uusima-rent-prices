@@ -216,7 +216,7 @@ def main(crawl_date: str):
     load_changes = load_catalog("lakehouse").load_table("silver.oikotie_changes")
     listings = load_changes.scan(row_filter=f"crawl_date = '{crawl_date}'",selected_fields=("listing_id", "url", "change_type")).to_arrow().to_pylist()
     full_field_listing = {}
-    gone, failed, parse_error = [], [], []
+    gone, failed = [], []
     for item in listings:
         status, res = fetch(item["url"])
         if status == "gone":
@@ -224,7 +224,8 @@ def main(crawl_date: str):
             print(f"page of {item['listing_id']} gone")
             continue
         if status == "failed":
-            failed.append(item)
+            failed.append({"listing_id": item["listing_id"], "url": item["url"],
+               "reason": f"HTTP {res.status_code}" if res is not None else "network/5xx after retries"})
             print(f"fail to fetch {item['listing_id']}")
             continue
 
@@ -237,15 +238,15 @@ def main(crawl_date: str):
 
         try:
             full_field_listing[item["listing_id"]] = parse(soup, item["url"], item["listing_id"])
-        except Exception as e:                          # trang lạ -> ghi lại, đi tiếp
-            parse_error.append(item) 
+        except Exception as e:                        
             print(f"parse error {item['listing_id']}: {e}")
+            put_json("landing", f"oikotie/parse_error_html/crawl_date={crawl_date}/{item['listing_id']}.html", res.text)
             continue
         print(f"ok {item['listing_id']} ({len(full_field_listing)})")
+        time.sleep(random.uniform(0.5,1))
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/details.json", list(full_field_listing.values()))
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/gone.json", gone)
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/failed.json", failed)
-    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/parse_error.json", parse_error)
     print(f"ok={len(full_field_listing)} gone={len(gone)} failed={len(failed)}")
 
 if __name__ == "__main__":
