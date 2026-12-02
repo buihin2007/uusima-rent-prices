@@ -4,8 +4,8 @@ from spark.create_session import get_spark
 
 def main(crawl_date: str):
     spark = get_spark("merge_oikotie")
-    print(spark.table("landing.silve.oikotie_listings").count(), "listings before merge")
-    detail_schema=spark.table("landing.silver.oikotie_listings").drop("price_history").schema
+    print(spark.table("lakehouse.silver.oikotie_listings").count(), "listings before merge")
+    detail_schema=spark.table("lakehouse.silver.oikotie_listings").drop("price_history").schema
     path_detail = f"s3a://landing/oikotie/detail/crawl_date={crawl_date}/details.json"
     path_gone = f"s3a://landing/oikotie/detail/crawl_date={crawl_date}/gone.json"
     spark.read.schema(detail_schema).json(path_detail).createOrReplaceTempView("raw_detail")
@@ -19,6 +19,8 @@ using raw_detail r
 on t.listing_id = r.listing_id
 when matched then update set {col_set},
 price_history = case when t.price_eur = r.price_eur then t.price_history
+when element_at(t.price_history, -1).date = DATE '{crawl_date}'
+then concat(slice(t.price_history,1, size(t.price_history)-1), {new_price_his})
 else concat(t.price_history, {new_price_his}) end
 when not matched then insert ({", ".join(cols)}, price_history)
 values ({", ".join(f"r.{c}" for c in cols)}, {new_price_his});""")
@@ -27,7 +29,7 @@ merge into lakehouse.silver.oikotie_listings t
 using raw_gone r
 on t.listing_id = r.listing_id
 when matched then delete;""")
-    print(spark.table("landing.silve.oikotie_listings").count(), "listings after merge")
+    print(spark.table("lakehouse.silver.oikotie_listings").count(), "listings after merge")
     spark.stop()
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

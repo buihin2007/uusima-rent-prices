@@ -37,6 +37,7 @@ x-airflow-common: &airflow-common #alias
     PYICEBERG_CATALOG__LAKEHOUSE__S3__ACCESS_KEY_ID: ${MINIO_ROOT_USER}
     PYICEBERG_CATALOG__LAKEHOUSE__S3__SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
     PYICEBERG_CATALOG__LAKEHOUSE__S3__REGION: us-east-1
+    PYSPARK_PYTHON: python3.12
   volumes:
     - ./dags:/opt/airflow/dags
     - ./jobs:/opt/airflow/jobs

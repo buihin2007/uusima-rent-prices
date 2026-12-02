@@ -52,7 +52,7 @@ def classify(t, need_period=False):
     if m and need_period and not any(p in t for p in PERIOD):
         m = None                                     
 
-    if "hlö" in t or "henk" in t:                       unit = "per_person_month"
+    if re.search(r"hlö|hkö|henk|asuka|person|/pers", t): unit = "per_person_month"
     elif "kerta" in t and "kk" not in t:                unit = "per_use"
     else:                                               unit = "per_month"
 
@@ -110,8 +110,11 @@ def parse(soup, url, listing_id):
     free_text = "\n".join(get(k) or "" for k in FREE_TEXT)
     low = free_text.lower()
 
-    slug = url.rstrip("/").split("/")[-2].lower()                  
-    city = CITIES.get(slug) or CITIES.get((grid.get("Kaupunki") or "").strip().lower())
+    slug = url.rstrip("/").split("/")[-2].lower()
+    region = (addr.get("addressRegion") or "").lower()
+    city = (CITIES.get(slug)
+            or CITIES.get((grid.get("Kaupunki") or "").strip().lower())
+            or next((v for k, v in CITIES.items() if k in region), None))
 
     postal = addr.get("postalCode")                               
     postal = postal if re.fullmatch(r"0[0-2]\d{3}", postal or "") else None
@@ -143,9 +146,15 @@ def parse(soup, url, listing_id):
     elif re.search(r"(?<!astian)pesukone", equip):              washing = True
     else:                                                       washing = None
 
-    if re.search(r"tupakointi (on )?kielletty|tupakointi sallittu: ?ei|ei tupakoida|savuton", low): smoking = False
+    if re.search(r"tupakointi (on )?kielletty|tupakointi sallittu: ?ei|ei tupakoida|savuton"
+                 r"|sallittu (vain )?(huoneiston )?(parvekkeella|ulkona)", low):                   smoking = False
     elif re.search(r"tupakointi (on )?sallittu(?!: ?ei)", low):                                    smoking = True
     else:                                                                                          smoking = None
+
+    rooms = ld.get("numberOfRooms") or None                        
+    if not rooms:
+        m = re.match(r"\s*(\d+)\s*h", get("Huoneiston kokoonpano") or "")
+        rooms = int(m.group(1)) if m else None
 
     pets = yes("Lemmikkieläimet sallittu")
     if pets is None and re.search(r"lemmik\w* (on )?sallittu", low):
@@ -160,7 +169,7 @@ def parse(soup, url, listing_id):
         "city":           city,
         "district":       district,
         "area_m2":        area,
-        "rooms":          ld.get("numberOfRooms"),
+        "rooms":          rooms,
         "floor":          floor,
         "floor_total":    floor_total,
         "condition":      get("Kunto"),
