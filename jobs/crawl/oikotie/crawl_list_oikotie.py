@@ -4,7 +4,6 @@ import time
 from datetime import date
 import argparse
 from playwright.sync_api import sync_playwright, Error
-from airflow.exceptions import AirflowFailException
 from common.put_json_landing import put_json
 
 WEB = "oikotie"
@@ -25,8 +24,7 @@ CARD = ".cards-v3__card card-v3"
 NO_RESULTS = "ei nyt löytynyt ilmoituksia"   
 MIN_COVERAGE = 0.98 #crawl under 98%, raise error
 
-class Blocked(Exception):
-    """403/429, Airflow retries after retry-delay"""            
+class Blocked(Exception): pass          
 def current_page(page):
     txt = page.locator("pagination-indication span[ng-bind]").first.inner_text()
     return int(txt.strip().split("/")[0])
@@ -46,22 +44,22 @@ def fetch(page, url, maxretry =3):
             if res.status in (403, 429):
                 raise Blocked(f"HTTP {res.status} at {url}")
             if res.status in (404, 410):
-                raise AirflowFailException(f"HTTP {res.status} at {url}")
+                raise RuntimeError(f"HTTP {res.status} at {url}")
             if res.status in (500, 502, 503, 504):
                 print(f" server error, {i+1} tries, wait {wait} seconds before fetching again.")
                 time.sleep(wait)
                 continue
             return 
-        return RuntimeError(f"failed to fetch {url} after {maxretry} tries")
+        raise RuntimeError(f"failed to fetch {url} after {maxretry} tries")
 def crawl():
     seen = {}
     n=1
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False, slow_mo=500)
+        browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         try:
             while True:
-                status = fetch(page, URL.format(page=n))
+                fetch(page, URL.format(page=n))
                 if n>current_page(page):
                     print(f"end.")
                     break
@@ -80,7 +78,7 @@ def crawl():
 def main(crawl_date: str):
     seen, total_on_web = crawl()
     if not seen:
-        raise AirflowException("0 listings")
+        raise RuntimeError("0 listings")
     coverage = len(seen)/total_on_web
     if coverage < MIN_COVERAGE:
         raise RuntimeError(f"covered {coverage} < min coverage: {MIN_COVERAGE}")
