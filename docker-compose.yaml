@@ -121,7 +121,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - pg-data:/var/lib/postgresql #postgres save data to its default location and volume pg-data manages it
+      - pg-data:/var/lib/postgresql/data #postgres save data to its default location(postgres 18) and volume pg-data manages it
       - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
       #docker engine mount sql files in docker/postgres/initdb to container and postgres entrypoint detect and run them
     healthcheck:
