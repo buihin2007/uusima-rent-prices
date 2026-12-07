@@ -1,5 +1,3 @@
-import json
-import boto3
 import time
 from datetime import date
 import argparse
@@ -54,6 +52,7 @@ def fetch(page, url, maxretry =3):
 def crawl():
     seen = {}
     n=1
+    total_covered = 0
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
@@ -69,12 +68,12 @@ def crawl():
                     seen[card["id"]] = card
                     print(f"obtained {card["id"]}")
                 print(f"done page {n}, {len(seen)} listings obtained")
-                total_on_web = (n-1)*24+len(cards)
+                total_covered += len(cards)
                 n+=1
                 
         finally:
             browser.close()
-    return seen, total_on_web
+    return seen, total_covered
 def main(crawl_date: str):
     seen, total_on_web = crawl()
     if not seen:

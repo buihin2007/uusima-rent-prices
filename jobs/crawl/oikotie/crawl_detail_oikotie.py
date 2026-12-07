@@ -228,6 +228,7 @@ def main(crawl_date: str):
     gone, failed = [], []
     for item in listings:
         status, res = fetch(item["url"])
+        time.sleep(random.uniform(0.5,1))
         if status == "gone":
             gone.append(item)
             print(f"page of {item['listing_id']} gone")
@@ -252,7 +253,7 @@ def main(crawl_date: str):
             put_json("landing", f"oikotie/parse_error_html/crawl_date={crawl_date}/{item['listing_id']}.html", res.text)
             continue
         print(f"ok {item['listing_id']} ({len(full_field_listing)})")
-        time.sleep(random.uniform(0.5,1))
+        
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/details.json", list(full_field_listing.values()))
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/gone.json", gone)
     put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/failed.json", failed)

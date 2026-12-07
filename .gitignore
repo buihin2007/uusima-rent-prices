@@ -1,1 +1,7 @@
 .env
+jobs/diagnose/diagnose_html/
+logs/
+__pycache__/
+.venv/
+*.html
+*.next_data.json
