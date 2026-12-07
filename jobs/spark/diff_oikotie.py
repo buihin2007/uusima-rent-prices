@@ -10,27 +10,27 @@ def main(crawl_date: str):
 with snapshot as (
 select listing_id, 
 url,
-price_eur as new_price_eur,
-crawl_date
+price_eur as new_price_eur
 from lakehouse.silver.oikotie_list_snapshot
 where crawl_date = DATE '{crawl_date}' 
  ),
 curlists as (
 select listing_id,
+url,
 price_eur as old_price_eur
 from lakehouse.silver.oikotie_listings)
 select 
 coalesce(s.listing_id, c.listing_id) as listing_id,
-s.url,
+coalesce(s.url, c.url) as url,
 case
-  when old_price_eur is null then 'new'
-  when new_price_eur is null then 'gone'
+  when c.listing_id is null then 'new'
+  when s.listing_id is null then 'gone'
   when old_price_eur != new_price_eur then 'changed'
   else 'unchanged'
 end as change_type,
 c.old_price_eur,
 s.new_price_eur,
-s.crawl_date
+DATE '{crawl_date}' as crawl_date
 from snapshot s
 full outer join curlists c
 on s.listing_id = c.listing_id;

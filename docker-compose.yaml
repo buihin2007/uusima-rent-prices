@@ -314,6 +314,8 @@ services:
       - "18080:18080"
     mem_limit: 500m
     cpus: 0.25
+    group_add: 
+      - "0" #add to group root(0) for read permission
 
 volumes:
   minio-data:
