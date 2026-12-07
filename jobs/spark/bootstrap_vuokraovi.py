@@ -1,11 +1,14 @@
 from spark.create_session import get_spark
 spark = get_spark("bootstrap_vuokraovi")
+spark.sql('DROP TABLE lakehouse.silver.vuokraovi_list_snapshot PURGE;')
+spark.sql('DROP TABLE lakehouse.silver.vuokraovi_changes PURGE;')
+spark.sql('DROP TABLE lakehouse.silver.vuokraovi_listings PURGE;')
 spark.sql('CREATE NAMESPACE IF NOT EXISTS lakehouse.silver;')
 spark.sql("""
 create table if not exists silver.vuokraovi_list_snapshot (
 listing_id STRING,
 url STRING,
-price_eur DOUBLE,
+price_eur INT,
 crawl_date DATE)
 using iceberg
 partitioned by (crawl_date)
@@ -15,8 +18,8 @@ create table if not exists silver.vuokraovi_changes(
 listing_id STRING,
 url STRING,
 change_type STRING, --new,changed, or gone
-old_price_eur DOUBLE, --null if type new
-new_price_eur DOUBLE, --null if type gone
+old_price_eur INT, --null if type new
+new_price_eur INT, --null if type gone
 crawl_date DATE
 )
 using iceberg
@@ -26,7 +29,7 @@ spark.sql("""
 create table if not exists lakehouse.silver.vuokraovi_listings(
 listing_id STRING,
 url STRING,
-price_eur DOUBLE,
+price_eur INT,
 street_address STRING,
 postal_code STRING,
 city STRING,

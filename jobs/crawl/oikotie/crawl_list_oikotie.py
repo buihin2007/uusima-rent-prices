@@ -13,7 +13,7 @@ JS = r"""() => [...document.querySelectorAll(".cards-v3__card card-v3")].map(c =
   const raw = c.querySelector(".card-v3-text-container__heading")?.innerText || "";
   const num = raw.split(",")[0].replace(/\D/g, "");
   return {
-    id:        new URL(a.href).pathname.split("/").pop(),
+    listing_id: new URL(a.href).pathname.split("/").pop(),
     url:       a.href.split("?")[0],
     price_eur: num ? Number(num) : null,
   };
@@ -65,8 +65,8 @@ def crawl():
                 page.wait_for_selector(CARD)
                 cards = page.evaluate(JS)
                 for card in cards:
-                    seen[card["id"]] = card
-                    print(f"obtained {card["id"]}")
+                    seen[card["listing_id"]] = card
+                    print(f"obtained {card["listing_id"]}")
                 print(f"done page {n}, {len(seen)} listings obtained")
                 total_covered += len(cards)
                 n+=1
