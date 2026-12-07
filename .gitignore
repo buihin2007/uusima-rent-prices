@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 *.html
 *.next_data.json
+/*.json
