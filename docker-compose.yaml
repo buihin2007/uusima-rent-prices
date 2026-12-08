@@ -222,8 +222,9 @@ services:
     <<: *airflow-common
     container_name: airflow-scheduler
     hostname: airflow-scheduler     # executor call driver through this host name
-    command: >
-        bash -c "Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
+    command: >       #run xvfb and delete its lock file
+      bash -c "rm -f /tmp/.X99-lock /tmp/.X11-unix/X99;
+             Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
              exec airflow scheduler"
     environment: 
       <<: *airflow-env

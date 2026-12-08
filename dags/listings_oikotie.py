@@ -27,7 +27,7 @@ def run_pipeline():
         trigger_rule="all_success"
     )
     def load_snapshot():
-        return "python -m spark.load_snapshot_oikotie --date {{ds}}"
+        return "python -m spark.load_snapshot --source oikotie --date {{ds}}"
     @task.bash(
         task_id="diff",
         pool="spark",
@@ -36,7 +36,7 @@ def run_pipeline():
         trigger_rule="all_success"
     )
     def diff():
-        return "python -m spark.diff_oikotie --date {{ds}}"
+        return "python -m spark.diff --source oikotie --date {{ds}}"
     @task.bash(
         task_id="crawl_detail",
         pool="spark",
@@ -54,6 +54,6 @@ def run_pipeline():
         trigger_rule="all_success"
     )
     def merge():
-        return "python -m spark.merge_oikotie --date {{ds}}"
+        return "python -m spark.merge --source oikotie --date {{ds}}"
     crawl_list()>>load_snapshot()>>diff()>>crawl_detail()>>merge()
 run_pipeline()

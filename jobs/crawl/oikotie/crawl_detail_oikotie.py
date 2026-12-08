@@ -3,9 +3,9 @@ from datetime import date
 import argparse
 import requests
 from bs4 import BeautifulSoup
-from pyiceberg.catalog import load_catalog
+from common.load_changes import load_changes
 from common.put_json_landing import put_json
-
+WEB= "oikotie"
 YES = {"kyllä": True, "ei": False}
 CITIES = {"helsinki": "Helsinki", "espoo": "Espoo", "vantaa": "Vantaa"}
 FREE_TEXT = ["Muut kustannukset", "Lisätiedot", "Muut ehdot", "Vuokrauksen erityisehdot"]
@@ -222,8 +222,7 @@ def fetch(url, maxretry = 3):
     return "failed", None
 
 def main(crawl_date: str):
-    load_changes = load_catalog("lakehouse").load_table("silver.oikotie_changes")
-    listings = load_changes.scan(row_filter=f"crawl_date = '{crawl_date}'",selected_fields=("listing_id", "url", "change_type")).to_arrow().to_pylist()
+    listings = load_changes(WEB, crawl_date)
     full_field_listing = {}
     gone, failed = [], []
     for item in listings:
