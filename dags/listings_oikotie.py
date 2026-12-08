@@ -48,7 +48,6 @@ def run_pipeline():
         return "python -m crawl.oikotie.crawl_detail_oikotie --date {{ds}}"
     @task.bash(
         task_id="merge",
-        pool="spark",
         cwd=workdir,
         execution_timeout=timedelta(minutes=15),
         trigger_rule="all_success"
