@@ -94,7 +94,7 @@ def main(crawl_date:str):
     full_field_listing, gone, failed ={}, {}, {}
     for item in listings:
         status, res = fetch(URL.format(listing_id = item["listing_id"]))
-        time.sleep(random.uniform(0.5,1))
+        time.sleep(random.uniform(1,2))
         if status == "gone":
             gone[item["listing_id"]]={"listing_id": item["listing_id"], "url": item["url"]}
             print(f"page of {item['listing_id']} gone")
