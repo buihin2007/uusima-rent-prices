@@ -1,4 +1,4 @@
-SOURCES = {"oikotie", "vuokraovi"}
+SOURCES = {"oikotie", "vuokraovi", "sato"}
 
 def check_source(source: str) -> str:
     if source not in SOURCES:
