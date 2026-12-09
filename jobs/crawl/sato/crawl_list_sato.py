@@ -18,7 +18,7 @@ JS = r"""() => {
     const a = el.querySelector('a[href*="/apartment/"]');
     const id = a.href.split("/apartment/")[1].split(/[?#]/)[0];
     if (seen[id]) continue;
-    const raw = p.textContent.match(/€\s*(\d[\d,\s]*)/)[1];
+    const raw = p.textContent.match(/€\s*(\d[\d,\s]*(?:\.\d+)?)/)[1];
     seen[id] = {
       listing_id: id,
       url: a.href.split(/[?#]/)[0],

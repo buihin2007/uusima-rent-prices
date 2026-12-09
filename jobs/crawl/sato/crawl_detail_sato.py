@@ -107,7 +107,7 @@ def parse_detail(item, res):
         out[f"{k}_status"], out[f"{k}_eur"], out[f"{k}_unit"] = st, eur, unit
     return "details", out
 s = requests.Session()
-BASE_SLEEP = 2
+BASE_SLEEP = 0
 
 
 def main(crawl_date: str):

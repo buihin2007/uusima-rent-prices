@@ -12,7 +12,7 @@ URL_PREFIX = {
 }
 ID_PATTERN = {
     "oikotie":   "^[0-9]+$",
-    "vuokraovi": "^[0-9]+$",
+    "vuokraovi": "^[a-z0-9]+$",
     "sato":      "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 }
 ORDERABLE = (T.NumericType, T.DateType, T.TimestampType, T.BooleanType)

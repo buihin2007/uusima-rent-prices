@@ -11,11 +11,11 @@ JS = r"""() => [...document.querySelectorAll(".cards-v3__card card-v3")].map(c =
   const a = c.querySelector("a.ot-card-v3");
   if (!a) return null;
   const raw = c.querySelector(".card-v3-text-container__heading")?.innerText || "";
-  const num = raw.split(",")[0].replace(/\D/g, "");
+  const m = raw.replace(/\u00a0/g, " ").match(/(\d[\d ]*)(?:,(\d+))?/);
   return {
     listing_id: new URL(a.href).pathname.split("/").pop(),
     url:       a.href.split("?")[0],
-    price_eur: num ? Number(num) : null,
+    price_eur: m ? Number(m[1].replace(/ /g, "") + (m[2] ? "." + m[2] : "")) : null,
   };
 }).filter(Boolean)"""
 CARD = ".cards-v3__card card-v3"
