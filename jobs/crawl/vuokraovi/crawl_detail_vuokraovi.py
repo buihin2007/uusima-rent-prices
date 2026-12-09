@@ -16,7 +16,8 @@ NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S) 
 ROOMS = {"ONE_ROOM": 1, "TWO_ROOMS": 2, "THREE_ROOMS": 3, "FOUR_ROOMS": 4,
          "FIVE_ROOMS": 5, "MORE_THAN_FIVE_ROOMS": 6}
 UNIT = {"MONTH": "per_month", "MONTH_PER_PERSON": "per_person_month",
-        "YEAR": "per_year", "YEAR_PER_PERSON": "per_person_year", "SINGLE_PAYMENT": "one_time"}
+        "YEAR": "per_year", "YEAR_PER_PERSON": "per_person_year", "SINGLE_PAYMENT": "one_time",
+        "NOT_KNOWN": None}
 CHARGE_KINDS = {
     "water":       {"WATER"},
     "electricity": {"ELECTRICITY"},                    # chưa gặp trong mẫu, đoán tên

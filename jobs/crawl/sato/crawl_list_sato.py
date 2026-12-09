@@ -1,31 +1,36 @@
 import time
 from datetime import date
 import argparse
-from playwright.sync_api import sync_playwright, Error
+from playwright.sync_api import sync_playwright, Error, TimeoutError as PWTimeout
 from common.put_json_landing import put_json
 
 WEB = "sato"
 BUCKET ="landing"
-URL = "https://asunnot.oikotie.fi/vuokra-asunnot?pagination={page}&locations=%5B%5B64,6,%22Helsinki%22%5D,%5B65,6,%22Vantaa%22%5D,%5B39,6,%22Espoo%22%5D%5D&cardType=101&secondarySearchType=1"
-JS = r"""() => [...document.querySelectorAll(".cards-v3__card card-v3")].map(c => {
-  const a = c.querySelector("a.ot-card-v3");
-  if (!a) return null;
-  const raw = c.querySelector(".card-v3-text-container__heading")?.innerText || "";
-  const num = raw.split(",")[0].replace(/\D/g, "");
-  return {
-    listing_id: new URL(a.href).pathname.split("/").pop(),
-    url:       a.href.split("?")[0],
-    price_eur: num ? Number(num) : null,
-  };
-}).filter(Boolean)"""
-CARD = ".cards-v3__card card-v3"
-NO_RESULTS = "ei nyt löytynyt ilmoituksia"   
-MIN_COVERAGE = 0.98 #crawl under 98%, raise error
+CITY = {"espoo", "helsinki","vantaa"}
+URL = "https://www.sato.fi/en/rental-apartments/{city}?sort=RELEASE&isMapVisible=false"
+JS = r"""() => {
+  const seen = {};
+  for (const p of document.querySelectorAll("body *")) {
+    if (p.children.length || !/^€\s*\d/.test(p.textContent.trim())) continue;
+    let el = p;
+    while (el && !el.querySelector?.('a[href*="/apartment/"]')) el = el.parentElement;
+    if (!el) continue;
+    const a = el.querySelector('a[href*="/apartment/"]');
+    const id = a.href.split("/apartment/")[1].split(/[?#]/)[0];
+    if (seen[id]) continue;
+    const raw = p.textContent.match(/€\s*(\d[\d,\s]*)/)[1];
+    seen[id] = {
+      listing_id: id,
+      url: a.href.split(/[?#]/)[0],
+      price_eur: Math.floor(parseFloat(raw.replace(/[\s,]/g, "")) + 0.5),
+    };
+  }
+  return Object.values(seen);
+}"""
+MIN_COVERAGE=0.98
+
 
 class Blocked(Exception): pass          
-def current_page(page):
-    txt = page.locator("pagination-indication span[ng-bind]").first.inner_text()
-    return int(txt.strip().split("/")[0])
 def fetch(page, url, maxretry =3):
         for i in range(maxretry):
             wait = 3 ** (i+1)
@@ -51,26 +56,33 @@ def fetch(page, url, maxretry =3):
         raise RuntimeError(f"failed to fetch {url} after {maxretry} tries")
 def crawl():
     seen = {}
-    n=1
     total_covered = 0
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         try:
-            while True:
-                fetch(page, URL.format(page=n))
-                if n>current_page(page):
-                    print(f"end.")
-                    break
-                page.wait_for_selector(CARD)
+            for city in CITY:
+                fetch(page, URL.format(city=city))
+                deny_cookie = page.get_by_role("button", name="Deny")
+                try:
+                    deny_cookie.wait_for(state="visible",timeout=10_000)
+                    deny_cookie.click()
+                except Exception:
+                    pass
+                show_more = page.get_by_role("button", name="Show more", exact = True)
+                while True:
+                    try:
+                        show_more.click(timeout=5_000)
+                    except PWTimeout:
+                        break
+                if show_more.count()>0:
+                    raise RuntimeError("Show more still present after timeout, list incomplete")
                 cards = page.evaluate(JS)
                 for card in cards:
                     seen[card["listing_id"]] = card
                     print(f"obtained {card["listing_id"]}")
-                print(f"done page {n}, {len(seen)} listings obtained")
-                total_covered += len(cards)
-                n+=1
-                
+                print(f"done page {city}, {len(seen)} listings obtained")
+                total_covered += len(cards)     
         finally:
             browser.close()
     return seen, total_covered
