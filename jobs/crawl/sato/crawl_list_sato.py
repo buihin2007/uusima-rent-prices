@@ -72,7 +72,7 @@ def crawl():
                 show_more = page.get_by_role("button", name="Show more", exact = True)
                 while True:
                     try:
-                        show_more.click(timeout=5_000)
+                        show_more.click(timeout=15_000)
                     except PWTimeout:
                         break
                 if show_more.count()>0:

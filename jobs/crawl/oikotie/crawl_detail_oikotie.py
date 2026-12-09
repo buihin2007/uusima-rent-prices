@@ -3,7 +3,7 @@ from datetime import date
 import argparse
 import requests
 from bs4 import BeautifulSoup
-from common.load_changes import load_changes
+from common.crawl_detail import run, Blocked
 from common.put_json_landing import put_json
 WEB= "oikotie"
 YES = {"kyllä": True, "ei": False}
@@ -193,70 +193,20 @@ def parse(soup, url, listing_id):
         "housing_company":  get("Taloyhtiön nimi"),
     })
     return out
-s= requests.Session()
-class Blocked(Exception): pass
-def fetch(url, maxretry = 3):
-    for i in range(maxretry):
-        wait = 3 ** (i+1)
-        try:
-            res = s.get(url, timeout = 30)
-        except requests.RequestException as e:
-            print(f"timeout or network connection problem: {e}, {i+1} tries")
-            time.sleep(wait)
-            continue
-        if res is None:
-            print(f"no response, try {i+1}")
-            time.sleep(wait)
-            continue
-        if res.status_code in (403, 429):
-            raise Blocked(f"HTTP {res.status_code} at {url}")
-        if res.status_code in (404,410):
-            return "gone", res
-        if res.status_code in (500, 502, 503, 504):
-            print(f" server error, {i+1} tries, wait {wait} seconds before fetching again.")
-            time.sleep(wait)
-            continue
-        if res.status_code >= 400:
-            return "failed", res
-        return "ok", res
-    return "failed", None
+s = requests.Session()
+BASE_SLEEP = 1
+
+
+def parse_detail(item, res):
+    """return (kind, payload): kind is 'details', 'gone' or 'failed'"""
+    soup = BeautifulSoup(res.text, "html.parser")
+    if soup.select_one(".listing-inactive") or item["listing_id"] not in res.url:
+        return "gone", None
+    return "details", parse(soup, item["url"], item["listing_id"])   # exceptions -> failed + saved html
+
 
 def main(crawl_date: str):
-    listings = load_changes(WEB, crawl_date)
-    full_field_listing = {}
-    gone, failed = [], []
-    for item in listings:
-        status, res = fetch(item["url"])
-        time.sleep(random.uniform(0.5,1))
-        if status == "gone":
-            gone.append(item)
-            print(f"page of {item['listing_id']} gone")
-            continue
-        if status == "failed":
-            failed.append({"listing_id": item["listing_id"], "url": item["url"],
-               "reason": f"HTTP {res.status_code}" if res is not None else "network/5xx after retries"})
-            print(f"fail to fetch {item['listing_id']}")
-            continue
-
-        soup = BeautifulSoup(res.text, "html.parser")
-
-        if soup.select_one(".listing-inactive") or item["listing_id"] not in res.url:
-            gone.append(item)
-            print(f"{item['listing_id']} expired")
-            continue
-
-        try:
-            full_field_listing[item["listing_id"]] = parse(soup, item["url"], item["listing_id"])
-        except Exception as e:                        
-            print(f"parse error {item['listing_id']}: {e}")
-            put_json("landing", f"oikotie/parse_error_html/crawl_date={crawl_date}/{item['listing_id']}.html", res.text)
-            continue
-        print(f"ok {item['listing_id']} ({len(full_field_listing)})")
-        
-    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/details.json", list(full_field_listing.values()))
-    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/gone.json", gone)
-    put_json("landing", f"oikotie/detail/crawl_date={crawl_date}/failed.json", failed)
-    print(f"ok={len(full_field_listing)} gone={len(gone)} failed={len(failed)}")
+    run(WEB, crawl_date, s, parse_detail, BASE_SLEEP)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()

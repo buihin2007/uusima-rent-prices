@@ -19,6 +19,7 @@ from crawl.vuokraovi.crawl_detail_vuokraovi import (
 # continue at the next level in SLEEPS; when SLEEPS runs out -> write a part file and stop.
 # parse_detail mirrors the rules in crawl_detail_vuokraovi.main: keep them in sync.
 SLEEPS = [2, 2.5, 3]   # seconds between requests, one level per 429
+MAX_503 = 5            # consecutive 503s = soft block, stop instead of hammering
 KINDS = ("details", "gone", "failed")
 
 
@@ -147,6 +148,7 @@ def main(crawl_date: str, mode: str):
     batch = {kind: [] for kind in KINDS}
     n_part, hits_429 = len(parts), 0
     sleep_s = SLEEPS[0]
+    streak_503 = 0
 
     def flush(reason):
         nonlocal batch, n_part
@@ -181,6 +183,9 @@ def main(crawl_date: str, mode: str):
             if res is not None:
                 if res.status_code == 403:
                     raise Blocked(f"HTTP 403 at {item['listing_id']}")
+                streak_503 = streak_503 + 1 if res.status_code == 503 else 0
+                if streak_503 >= MAX_503:
+                    raise Blocked(f"{streak_503} consecutive 503 at {item['listing_id']}, stop")
                 if res.status_code in (404, 410):
                     batch["gone"].append({"listing_id": item["listing_id"], "url": item["url"]})
                     result = "gone"
