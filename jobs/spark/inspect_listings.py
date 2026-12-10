@@ -9,11 +9,13 @@ URL_PREFIX = {
     "oikotie":   "https://asunnot.oikotie.fi/vuokra-asunnot/",
     "vuokraovi": "https://www.vuokraovi.com/kohde/",
     "sato":      "https://www.sato.fi/en/rental-apartments/",
+    "lumo":      "https://lumo.fi/en/rental-apartments/apartment/",
 }
 ID_PATTERN = {
     "oikotie":   "^[0-9]+$",
     "vuokraovi": "^[a-z0-9]+$",
     "sato":      "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    "lumo":      "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 }
 ORDERABLE = (T.NumericType, T.DateType, T.TimestampType, T.BooleanType)
 
@@ -71,6 +73,28 @@ def landing(src, d):
                 print(f"{key}: {len(body)}")
     for folder, (files, rows) in parts.items():
         print(f"{folder}/: {files} files, {rows}")
+
+
+def null_today_vs_all(spark, lst, chg, d, min_rows=20, alert_pp=20):
+    """null rate per column: listings merged today (new/changed) vs the whole table.
+    a parser that silently breaks shows up as a column much more null today than overall"""
+    all_df = spark.table(lst)
+    today = all_df.join(spark.table(chg).where(f"crawl_date = DATE'{d}' AND change_type IN ('new', 'changed')")
+                        .select("listing_id"), "listing_id")
+    cols = [f.name for f in all_df.schema.fields
+            if not isinstance(f.dataType, (T.ArrayType, T.StructType, T.MapType))]
+    rate = lambda df: df.agg(F.count(F.lit(1)).alias("__n"),
+                             *[F.avg(F.col(c).isNull().cast("int")).alias(c) for c in cols]).first().asDict()
+    a, t = rate(all_df), rate(today)
+    print(f"\n=== null rate: merged today (new/changed, n={t['__n']}) vs all listings (n={a['__n']})")
+    if t["__n"] < min_rows:
+        print(f"only {t['__n']} rows merged today, too few to compare")
+        return
+    print(f"{'column':32} {'all %':>7} {'today %':>8} {'diff pp':>8}")
+    for c in cols:
+        pa, pt = 100 * (a[c] or 0), 100 * (t[c] or 0)
+        flag = "  <-- CHECK PARSER" if pt - pa >= alert_pp else ""
+        print(f"{c:32} {pa:7.1f} {pt:8.1f} {pt - pa:+8.1f}{flag}")
 
 
 def main(src, d=None):
@@ -153,6 +177,7 @@ def main(src, d=None):
 
         # ================= LISTINGS DETAIL =================
         profile(spark, lst)
+        null_today_vs_all(spark, lst, chg, d)
         show(spark, "listings: price_history checks", f"""
             SELECT count_if(price_history IS NULL OR size(price_history) = 0) empty_history,
                    count_if(element_at(price_history, -1).price <> price_eur) last_point_ne_price,

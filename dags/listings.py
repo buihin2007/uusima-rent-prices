@@ -5,7 +5,8 @@ WORKDIR = "/opt/airflow/jobs"
 SOURCES_POOL= {
     "oikotie":    "chromium",
     "vuokraovi": "default_pool",
-    "sato": "chromium"
+    "sato": "chromium",
+    "lumo": "default_pool"
 }
 
 
