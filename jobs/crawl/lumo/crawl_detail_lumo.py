@@ -53,6 +53,8 @@ def parse_detail(item, res):
     a = page.get("apartment")
     if not a:
         return "failed", f"no apartment ({(page.get('apartmentState') or {}).get('result')})"
+    if a.get("state") == "Unavailable":                 # rented / removed, page still answers 200
+        return "gone", None
     if a.get("state") != "Available":
         return "failed", f"state {a.get('state')}"
     if a.get("rent") is None:

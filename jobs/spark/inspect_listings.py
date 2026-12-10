@@ -10,12 +10,14 @@ URL_PREFIX = {
     "vuokraovi": "https://www.vuokraovi.com/kohde/",
     "sato":      "https://www.sato.fi/en/rental-apartments/",
     "lumo":      "https://lumo.fi/en/rental-apartments/apartment/",
+    "inna":      "https://asunnot.inna.fi/en/apartments/",
 }
 ID_PATTERN = {
     "oikotie":   "^[0-9]+$",
     "vuokraovi": "^[a-z0-9]+$",
     "sato":      "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     "lumo":      "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    "inna":      "^[0-9]+$",
 }
 ORDERABLE = (T.NumericType, T.DateType, T.TimestampType, T.BooleanType)
 
