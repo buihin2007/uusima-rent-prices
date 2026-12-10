@@ -9,7 +9,8 @@ from common.load_changes import load_changes
 #   todo = changes of the date: new/changed are fetched, gone go straight to gone.json
 #   each source only gives its session, parse_detail(item, res) and its own base sleep
 #   429 -> write a part file, wait Retry-After, +SLEEP_STEP per request; MAX_429 -> stop
-#   403 or MAX_503 consecutive 503 -> stop; parts make a rerun continue where it stopped
+#   403 or MAX_503 consecutive 503 -> stop; parts make a rerun continue where it stopped,
+#   parts are deleted after a finished run, so a rerun of a finished date re-crawls everything
 #   details/gone/failed.json are written only when every item is done (combine)
 BUCKET = "landing"
 KINDS = ("details", "gone", "failed")
@@ -126,6 +127,10 @@ def run(web, crawl_date, session, parse_detail, base_sleep, url_of=lambda item: 
     combine(web, crawl_date, gone_by_diff)
 
 
+def clear_parts(web, crawl_date):
+    boto3.resource("s3").Bucket(BUCKET).objects.filter(Prefix=f"{detail_dir(web, crawl_date)}/parts/").delete()
+
+
 def combine(web, crawl_date, gone_by_diff=()):
     parts = load_parts(web, crawl_date)
     out = {k: {x["listing_id"]: x for p in parts for x in p[k]} for k in KINDS}
@@ -136,3 +141,4 @@ def combine(web, crawl_date, gone_by_diff=()):
         put_json(BUCKET, f"{detail_dir(web, crawl_date)}/{k}.json", list(out[k].values()))
     print(f"combined into {detail_dir(web, crawl_date)}/: " + ", ".join(f"{k}={len(v)}" for k, v in out.items()),
           flush=True)
+    clear_parts(web, crawl_date)          # run finished: a rerun of this date starts fresh (crash keeps parts to resume)

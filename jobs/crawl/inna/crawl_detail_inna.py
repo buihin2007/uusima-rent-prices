@@ -52,6 +52,14 @@ def water_of(hc):
     return "unknown", None, None
 
 
+def smoking_of(a, hc):
+    # page shows "Non-smoking" from the flags OR the text fields; no field ever says smoking is allowed
+    text = f"{a.get('varustelut_lisatiedot') or ''} {hc.get('taloyhtio_lisatieto') or ''}".lower()
+    if a.get("savuton") or hc.get("savuton_talo") or "savuton" in text:
+        return False
+    return None
+
+
 def electricity_of(terms):
     t = (terms or "").lower()
     if re.search(r"sähkö\w* sisältyy|sisältyy\w*.{0,30}sähkö", t):
@@ -86,7 +94,7 @@ def parse_detail(item, res):
         "area_m2":        to_float(a.get("pinta_ala_m2")),
         "rooms":          a.get("huoneiden_maara"),
         "floor":          to_int(a.get("kerros")),
-        "floor_total":    a.get("kerroksia_rakennuksessa") or hc.get("kerrosten_lukumaara"),
+        "floor_total":    a.get("kerroksia_rakennuksessa") or hc.get("kerrosten_lukumaara") or None,
         "condition":      text(a.get("huoneisto_kunto")),
         "building_type":  text(hc.get("talotyyppi")),
         "year_built":     hc.get("rakennusvuosi"),
@@ -99,7 +107,7 @@ def parse_detail(item, res):
         "has_washing_machine": None,
         "furnished":      None,
         "pets_allowed":   a.get("lemmikit_sallittu"),
-        "smoking_allowed": None if a.get("savuton") is None else not (a.get("savuton") or hc.get("savuton_talo")),
+        "smoking_allowed": smoking_of(a, hc),
         "kitchen_equipment":  text(a.get("keittion_varustelu")),
         "bathroom_equipment": text(a.get("kylpyhuone_varustelu")),
     }

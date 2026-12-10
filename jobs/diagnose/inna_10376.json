@@ -1,0 +1,240 @@
+{
+ "id": 10376,
+ "kuvaus": "Ylimmän kerroksen valoisa kaksio ja maksuton taloyhtiön kuntosali keskeisellä sijainnilla Perkkaalla. \n \nLeona-kodin tiedot \n\nTässä toimivassa kodissa on laadukkaasti varusteltu avokeittiö astianpesukoneineen, laminaattilattiat ja tilavassa kylpyhuoneessa lattialämmitys. Isot ikkunat ja ranskalainen parveke tuovat reilusti luonnonvaloa luoden kotoisan tunnelman. Asunto sijaitsee modernissa, vuonna 2018 valmistuneessa kerrostalossa. Ilmoituksen kuvat ovat vastaavasta asunnosta samassa taloyhtiössä.",
+ "hintakk": 860,
+ "ilmoitusnumero": "11634",
+ "julkaistu": true,
+ "vuokrasopimuksen_aloitus_enintaan": 33,
+ "saa_uusi_sopimus_alkaa": false,
+ "vuokrasopimus_paattyy": "Tue Dec 01 2026 02:00:00 GMT+0200 (Eastern European Standard Time)",
+ "vuokravakuus_toistaiseksi": "860",
+ "vuokravakuus_maaraaikainen": "350",
+ "vuokravakuus_lisatiedot": "",
+ "irtisanottavissa_kk": 12,
+ "sopimuksen_tyyppi": "toistaiseksi",
+ "sopimus_lisatiedot": "",
+ "varattu_token": "",
+ "varattu_timer": 0,
+ "asuntonayton_tyyppi": "",
+ "asuntonayton_aika": "",
+ "asuntonayton_valittaja": "",
+ "kampanja_voimassa": true,
+ "kampanja_banneriteksti": "New Year, New Home! Muuta uudeksi vuodeksi uuteen kotiin ja saat tammikuun vuokran hintaan 0€, sekä -200€ vuokrasta 3kk ajan. Edun saaminen edellyttää 12kk määräaikaista sopimusta. Vain uusille sopimuksille.",
+ "vuokratavissa_verkossa": true,
+ "kampanja_kuvaus": "New Year, New Home! Muuta uudeksi vuodeksi uuteen kotiin ja saat tammikuun vuokran hintaan 0€, sekä -200€ vuokrasta 3kk ajan. Edun saaminen edellyttää 12kk määräaikaista sopimusta. Vain uusille sopimuksille.",
+ "tulevaisuuden_paivat_ennen_vapautumista": 32,
+ "asuntoilmoitus_kuvat": [
+  {
+   "id": 370067,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/e5dba48a-d2a2-4bb2-a3d6-6341bcb2da39.jpg",
+   "jarjestys": 1,
+   "nimi": "-"
+  },
+  {
+   "id": 263133,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/73de2ea2-a523-482b-8347-f9b2a5e650dc.jpg",
+   "jarjestys": 2,
+   "nimi": "-"
+  },
+  {
+   "id": 263126,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/64a54d61-69b2-45dc-924e-b0de2dfd887b.jpg",
+   "jarjestys": 3,
+   "nimi": "-"
+  },
+  {
+   "id": 263123,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/e2cbef9f-3241-4b0e-9ed6-74ed20f79024.jpg",
+   "jarjestys": 4,
+   "nimi": "-"
+  },
+  {
+   "id": 263132,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/443bda8d-2565-4858-bde6-dbc3804f7faf.jpg",
+   "jarjestys": 5,
+   "nimi": "-"
+  },
+  {
+   "id": 263130,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/6de19d43-b89f-414a-81c9-cb225314bba0.jpg",
+   "jarjestys": 6,
+   "nimi": "-"
+  },
+  {
+   "id": 263127,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/9a373aee-33fe-41fd-8693-c0f14c01b0f0.jpg",
+   "jarjestys": 7,
+   "nimi": "-"
+  },
+  {
+   "id": 263128,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/4744ad2c-c8db-41cd-acaa-c241b4c6c47c.jpg",
+   "jarjestys": 8,
+   "nimi": "-"
+  },
+  {
+   "id": 263124,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/e4626c41-7baf-43fc-931f-756d8602ae85.jpg",
+   "jarjestys": 10,
+   "nimi": "-"
+  },
+  {
+   "id": 263118,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/f431443a-0cfa-4c51-bcf5-2b97f0c442cd.jpg",
+   "jarjestys": 11,
+   "nimi": "-"
+  },
+  {
+   "id": 263117,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/9d62cfcd-fa41-4658-a6ae-0b6216db5881.jpg",
+   "jarjestys": 12,
+   "nimi": "-"
+  },
+  {
+   "id": 263121,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/50604753-511e-4a96-baff-693f4c4d0542.jpg",
+   "jarjestys": 13,
+   "nimi": "-"
+  },
+  {
+   "id": 263122,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/804f1485-8aeb-4fed-b48f-6a666f80770d.jpg",
+   "jarjestys": 14,
+   "nimi": "-"
+  },
+  {
+   "id": 362363,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/ff055e55-c054-4482-a8bc-9ba61e6aee9e.jpg",
+   "jarjestys": 15,
+   "nimi": "-"
+  },
+  {
+   "id": 263125,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/08f75cbc-5c9c-4213-b248-a38689b265fe.jpg",
+   "jarjestys": 16,
+   "nimi": "-"
+  },
+  {
+   "id": 263116,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/ce40861d-bcc3-4502-b118-0ab0c890796e.jpg",
+   "jarjestys": 17,
+   "nimi": "-"
+  },
+  {
+   "id": 263129,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/24a4c8c4-e6a1-43d4-9195-c4f225b7f85b.jpg",
+   "jarjestys": 18,
+   "nimi": "-"
+  },
+  {
+   "id": 263119,
+   "asuntoilmoitus_id": 10376,
+   "kuva_url": "https://onlineleasingprodsta.blob.core.windows.net/images/b059f870-d499-4774-980a-58f2d75925b7.jpg",
+   "jarjestys": 19,
+   "nimi": "-"
+  }
+ ],
+ "huoneisto": {
+  "id": 10977,
+  "nimi": "A 42",
+  "katuosoite": "Perilänniitty 2 A 42",
+  "tampuuri_tunnus": "3421220",
+  "huoneistotyyppi": "2h, kt",
+  "pinta_ala_m2": 40,
+  "taloyhtio": {
+   "id": 346,
+   "nimi": "Perilänniitty 2 - Asunto Oy Espoon Perilänniitty",
+   "tampuuri_tunnus": "3421086",
+   "osoite": "Perilänniitty 2",
+   "postinumero": "02600",
+   "postitoimipaikka": "Espoo",
+   "kaupunginosa": "Perkkaa",
+   "savuton_talo": true,
+   "energialuokka": "C2018",
+   "esteeton": false,
+   "talotyyppi": "ASUINKERROSTALO               ",
+   "rakennusvuosi": 2018,
+   "ilmanvaihtojarjestelma": "",
+   "lammitysjarjestelma": "Kaukolämpö",
+   "antennijarjestelma": "Kaapelitelevisiojärjestelmä",
+   "kerrosten_lukumaara": 8,
+   "esittelyteksti": "Huomioithan, että vesimaksu muuttuu 1.1.2027 alkaen ja on jatkossa 27 €/hlö/kk.\n\nTaloyhtiö\n\nYksi As Oy Espoon Perilänniityn parhaita puolia on uusi kuntosali, joka on asukkaiden käytössä veloituksetta! Taloyhtiö sijaitsee erinomaisella paikalla luonnon ja palveluiden läheisyydessä – Raide-Jokeri ja bussit kulkevat aivan vierestä, ja Leppävaaran juna-asema sekä kauppakeskus Sello ovat helposti saavutettavissa jalan. Taloyhtiöllä on vuokrattavana autopaikkoja erillisestä pysäköintilaitoksesta (kysy saatavuus välittäjältä) ja oman saunavuoron voit varata kätevästi Leona-sovelluksesta. Tupakointi on sallittu vain pihalle erikseen merkityllä alueella, muuten taloyhtiö on savuton.\n\nEtusi Leonan asukkaana \n\nLeona-kodeissa asuminen on luontevaa. Asukkaana sinulla on käytössä MyLeona-sovellus, jonka kautta hoidat kätevästi asumiseen liittyvät asiat, kuten autopaikan varaamisen.  \n\nVuokraasi sisältyy 50 M laajakaista ja sovelluksesta löydät huikeita Leona Plus -ohjelman rahanarvoisia etuja. Jos elämäntilanteesi muuttuu ja tarvitset erilaisen kodin, voit vaihtaa asuntoa helposti Leona Flexin kautta. Leona-koteihin myös lemmikit ovat lämpimästi tervetulleita. \n\nOlisiko tässä uusi kotisi? \n\nVuokraa asunto suoraan helposti verkosta tai täytä asuntohakemus ja ota ensimmäinen askel kohti uutta kotia. Jos kaipaat lisätietoja tai haluat sopia esittelyajan, ole yhteydessä välittäjään. Tarjoamme myös kohteelta videoesittelyjä! \n\nLisätietoja saat myös ottamalla yhteyttä: vuokraus.leonakodit@inna.fi tai asiakaspalvelustamme p. 030 609 5500.",
+   "tulevat_remontit": "",
+   "tehdyt_remontit": "",
+   "vesimaksu_kk_hlo": "25",
+   "vesimaksu_lisatieto": "",
+   "sauna": true,
+   "pesutupa": false,
+   "ulkovalinevarasto": true,
+   "url_tunniste": "perilanniitty2-asuntooyespoonperilanniitty",
+   "pituuskoordinaatti": "24.832929",
+   "leveyskoordinaatti": "60.216505",
+   "uudiskohde": false,
+   "laajakaista_kuuluu_vuokraan": true,
+   "laajakaistan_nopeus": "50 mbit/s",
+   "laajakaistan_selite": "Elisan 50M laajakaista sisältyy vuokraan",
+   "asuntojen_lukumaara": 126,
+   "omistaja_id": 168,
+   "yhteiset_tilat": "kuivaushuone#ulkoiluvälinevarasto#kuntosali#sauna",
+   "energiatodistus": true,
+   "varaston_selite": "",
+   "sahkoauton_latauspiste": true,
+   "sahkoauton_latauspiste_info": "Sähköautopaikan hinta 80€/kk 1.1.2026 alkaen.\nSähköautopaikan hinta 90€/kk 1.1.2027 alkaen.",
+   "kuntosali": true,
+   "smartpost": false,
+   "autopaikka_maara": 0,
+   "autopaikka_info": "Autopaikka 65€/kk, sähköautopaikka 80€/kk, ulkoinvapaikka 45 €/kk alkaen 1.1.2026.\nAutopaikka 75€/kk, sähköautopaikka 90€/kk, ulkoinvapaikka 45 €/kk alkaen 1.1.2027.",
+   "taloyhtio_lisatieto": "savuton talo#lemmikit sallittu",
+   "avainhallinta_id": 263,
+   "parkkipaikat": [],
+   "omistaja": {
+    "teema": "Leona-kodit",
+    "url_tunniste": "leona-kodit",
+    "julkaistu": true
+   },
+   "taloyhtio_kuvat": []
+  },
+  "asuntoilmoitus": null,
+  "parveke": true,
+  "sauna": false,
+  "varasto": true,
+  "vaatehuone": false,
+  "taloyhtio_id": 346,
+  "parveke_lisatieto": "lasitettu, ranskalainen parveke",
+  "lattiamateriaali": "laminaatti",
+  "huoneisto_kunto": "hyvä",
+  "lemmikit_sallittu": true,
+  "savuton": true,
+  "kerros": "8",
+  "huoneiden_maara": 2,
+  "hissi": true,
+  "kerroksia_rakennuksessa": 8,
+  "varustelut_lisatiedot": "savuton",
+  "keittion_varustelu": "liesi#lieden selite: keraaminen, erillisuuni#astianpesukone#jää-pakastinkaappi",
+  "kylpyhuone_varustelu": "peilikaappi#pesukoneliitäntä#lattiamateriaali: laatta#seinämateriaali: laatta#lattialämmitys#mukavuuslattialämmitys asunnon sähköstä",
+  "sauna_lisatiedot": "",
+  "astianpesukone": true,
+  "seniori": false,
+  "varasto_lisatiedot": "irtaimistovarasto",
+  "virtuaaliesittely_linkki": "",
+  "videoesittely_linkki": "https://vimeo.com/917469272/55f4add0b7?"
+ },
+ "muut_ehdot": "Asukkaan vastuulla ottaa oma kotivakuutus. Vuokralainen tekee oman sähkösopimuksen."
+}
