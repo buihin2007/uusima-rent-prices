@@ -7,7 +7,8 @@ SOURCES_POOL= {
     "vuokraovi": "default_pool",
     "sato": "chromium",
     "lumo": "default_pool",
-    "inna": "default_pool"
+    "inna": "default_pool",
+    "kodisto": "default_pool"
 }
 
 

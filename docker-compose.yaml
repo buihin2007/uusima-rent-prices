@@ -22,7 +22,7 @@ x-airflow-common: &airflow-common #alias
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true" #not auto start dag when first created
     AIRFLOW__CORE__DEFAULT_TIMEZONE: utc
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
-    AIRFLOW__CORE__PARALLELISM: 8 #6 main dag and 2 for reserve
+    AIRFLOW__CORE__PARALLELISM: 7 #6 source dags (1 task each at a time) + 1 reserve
     AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: 4 #now 1, 4 for later
     AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: 1 #no overlap run
     AIRFLOW__API__WORKERS: 2 #1 is ok but 2 for fall back
@@ -116,6 +116,7 @@ services:
       AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
       HOUSING_DB_PASSWORD: ${HOUSING_DB_PASSWORD}
+      SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD}
       TZ: UTC
       PGTZ: UTC
     ports:
@@ -188,7 +189,7 @@ services:
           chown -R 50000:0 /opt/airflow/logs /opt/airflow/dags /opt/airflow/plugins /opt/airflow/jobs
           chmod 777 /opt/spark/events
           /entrypoint airflow version
-          airflow pools set chromium 4 "Playwright crawl_list (B)" 
+          airflow pools set chromium 2 "Playwright crawl_list (B)" 
           airflow pools set spark 1 "Spark jobs (S)"
     environment:
         <<: *airflow-env
@@ -229,8 +230,8 @@ services:
     environment: 
       <<: *airflow-env
       DISPLAY: ":99"
-    mem_limit: 5100m                # 0,6 scheduler + 4×0,8 Chromium + 1×1,1 driver + 1×0,15 light task
-    cpus: 5.6                       # 1 scheduler + 4×1 chromium + 0,5 driver + 0,1 light task
+    mem_limit: 3750m                # 0,6 scheduler + 2×0,8 Chromium + 1×1,1 driver + 3×0,15 light task
+    cpus: 3.8                       # 1 scheduler + 2×1 chromium + 0,5 driver + 3×0,1 light task
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
       interval: 10s
@@ -317,6 +318,92 @@ services:
     cpus: 0.25
     group_add: 
       - "0" #add to group root(0) for read permission
+
+  #query engine for dashboards: reads the iceberg tables through the REST catalog, read-only
+  trino:
+    image: trinodb/trino:484
+    container_name: trino
+    hostname: trino
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}         # used by etc/catalog/lakehouse.properties via ${ENV:...}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./docker/trino/etc:/etc/trino:ro
+    ports:
+      - "8085:8080"     #8080 accommodated by airflow
+    mem_limit: 1600m    # heap 1G + metaspace, code cache, native memory
+    cpus: 2
+    depends_on:
+      iceberg-rest:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "trino --execute 'SELECT 1' >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - lakehouse
+
+  #dashboard: 1 web container, metadata in postgres db "superset", no redis / celery
+  superset-init: #create metadata tables and the admin user, restart = no
+    pull_policy: build
+    build:
+      context: ./docker/superset
+    image: uusima-rent-prices/superset:6.1.0
+    container_name: superset-init
+    environment: &superset-env
+      SUPERSET_CONFIG_PATH: /app/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+      SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD}
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
+    volumes: &superset-volumes
+      - ./docker/superset/superset_config.py:/app/superset_config.py:ro
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        superset db upgrade
+        superset fab create-admin --username "$$SUPERSET_ADMIN_USER" --password "$$SUPERSET_ADMIN_PASSWORD" --firstname Admin --lastname User --email admin@localhost
+        superset init
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - lakehouse
+
+  superset:
+    pull_policy: build    # local image, never pulled
+    build:
+      context: ./docker/superset
+    image: uusima-rent-prices/superset:6.1.0
+    container_name: superset
+    environment:
+      <<: *superset-env
+      SERVER_WORKER_AMOUNT: 2     # gunicorn workers
+    volumes: *superset-volumes
+    ports:
+      - "8088:8088"
+    mem_limit: 1000m
+    cpus: 1
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+      trino:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8088/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - lakehouse
 
 volumes:
   minio-data:
