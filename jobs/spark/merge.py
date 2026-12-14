@@ -5,7 +5,7 @@ from common.sources import check_source
 
 # detail price != list price on these sources (vuokraovi: rent vs searchRent differ by +-1 EUR);
 # diff compares against the list price, so store the list price to avoid a false 'changed' every day
-PRICE_FROM_SNAPSHOT = {"vuokraovi"}
+PRICE_FROM_SNAPSHOT = {"vuokraovi", "oikotie"}
 def main(source:str, crawl_date: str):
     spark = get_spark(f"merge_{source}")
     print(spark.table(f"lakehouse.silver.{source}_listings").count(), "listings before merge")
