@@ -44,11 +44,7 @@ def make_dag(web: str, cfg: dict):
                    execution_timeout=timedelta(minutes=15))
         def merge():
             return f"python -m spark.merge --source {web} --date {{{{ ds }}}}"
-        @task.bash(task_id="inspect", pool="spark", cwd=WORKDIR,
-                   execution_timeout=timedelta(minutes=15))
-        def inspect():
-            return f"python -m spark.inspect_listings --source {web} --date {{{{ ds }}}}"
-        crawl_list() >> load_snapshot() >> diff() >> crawl_detail() >> merge() >> inspect()
+        crawl_list() >> load_snapshot() >> diff() >> crawl_detail() >> merge()
 
     return pipeline()
 

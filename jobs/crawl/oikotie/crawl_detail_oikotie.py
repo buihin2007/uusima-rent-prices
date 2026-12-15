@@ -156,6 +156,10 @@ def parse(soup, url, listing_id):
         m = re.match(r"\s*(\d+)\s*h", get("Huoneiston kokoonpano") or "")
         rooms = int(m.group(1)) if m else None
 
+    # Forenom: short-term furnished (serviced) flats with daily dynamic pricing; their template
+    # always says "Hissi: Ei" and never lists "Vuokrataan kalustettuna", so those fields are not real
+    serviced = "forenom" in low
+
     pets = yes("Lemmikkieläimet sallittu")
     if pets is None and re.search(r"lemmik\w* (on )?sallittu", low):
         pets = True
@@ -175,7 +179,7 @@ def parse(soup, url, listing_id):
         "condition":      get("Kunto"),
         "has_balcony":    yes("Parveke"),
         "has_own_sauna":  yes("Asunnossa sauna"),
-        "furnished":      yes("Vuokrataan kalustettuna"),
+        "furnished":      True if serviced else yes("Vuokrataan kalustettuna"),
         "has_washing_machine": washing,
         "pets_allowed":   pets,
         "smoking_allowed": smoking,
@@ -188,7 +192,7 @@ def parse(soup, url, listing_id):
         "building_type":    get("Rakennuksen tyyppi"),
         "year_built":       year_built,
         "year_in_use":      year_in_use,
-        "has_elevator":     yes("Hissi"),
+        "has_elevator":     None if serviced else yes("Hissi"),
         "has_shared_sauna": yes("Taloyhtiössä on sauna"),
         "housing_company":  get("Taloyhtiön nimi"),
     })

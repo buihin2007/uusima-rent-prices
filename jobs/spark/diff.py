@@ -17,7 +17,8 @@ where crawl_date = DATE '{crawl_date}'
 curlists as (
 select listing_id,
 url,
-price_eur as old_price_eur
+price_eur as old_price_eur,
+try_element_at(price_history, -2).price as prev_price_eur  -- price before the current one
 from lakehouse.silver.{source}_listings)
 select 
 coalesce(s.listing_id, c.listing_id) as listing_id,
@@ -25,6 +26,9 @@ coalesce(s.url, c.url) as url,
 case
   when c.listing_id is null then 'new'
   when s.listing_id is null then 'gone'
+  -- source flips by 1 EUR between two values (2004 -> 2005 -> 2004): back to the previous price is noise, not a change
+  when old_price_eur != new_price_eur and abs(new_price_eur - old_price_eur) <= 1
+       and new_price_eur <=> prev_price_eur then 'flip'
   when old_price_eur != new_price_eur then 'changed'
   else 'unchanged'
 end as change_type,
@@ -35,7 +39,9 @@ from snapshot s
 full outer join curlists c
 on s.listing_id = c.listing_id;
      """)
-    changes = full_outer_join.filter(F.col("change_type")!= 'unchanged')
+    flips = full_outer_join.filter(F.col("change_type") == 'flip').count()
+    print(f"ignored 1 EUR flips back to previous price: {flips}")
+    changes = full_outer_join.filter(~F.col("change_type").isin('unchanged', 'flip'))
     changes.groupBy("change_type").count().show()
     changes.writeTo(f"lakehouse.silver.{source}_changes").overwritePartitions()
     spark.stop()
